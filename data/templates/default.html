@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>报价单 {{quote_no}}</title>
+<!--
+  报价单模板：常用修改请在「报价单模板」标签页用可视化界面完成。
+  本文件是底层皮肤；变量与辅助函数见 README。
+-->
+<style>
+  @page { size: A4; margin: 13mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "PingFang SC", "Microsoft YaHei", "Arial Unicode MS", sans-serif; color: #1a1a1a; margin: 0; font-size: 10px; }
+  /* 屏幕预览（编辑页 iframe）：四周留出纸张边距；打印/PDF 用 @page margin，不受影响。 */
+  @media screen {
+    html { background: #eef1f5; }
+    body { margin: 14px; padding: 16px 18px; background: #fff; border: 1px solid #dde3ea; border-radius: 6px; box-shadow: 0 1px 5px rgba(31,78,121,.08); }
+    /* 预览面板较窄，略微收紧表格密度；PDF 仍用上面的宽松排版 */
+    th { padding: 6px 4px; font-size: 8.5px; }
+    td { padding: 6px 4px; font-size: 8.5px; }
+  }
+  h1 { color: #1f4e79; font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #666; font-size: 9px; margin-bottom: 16px; }
+  .company { text-align: right; color: #1f4e79; font-size: 11px; margin-bottom: 6px; }
+  .rule { border-top: 1.5px solid #1f4e79; margin-bottom: 14px; }
+  .meta { background: #f4f7fa; border: 1px solid #dde3ea; border-radius: 4px; padding: 10px 14px; display: flex; justify-content: space-between; margin-bottom: 16px; }
+  .meta div { line-height: 1.9; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { background: #1f4e79; color: #fff; padding: 7px 5px; text-align: left; font-size: 9px; }
+  td { border-bottom: 1px solid #dde3ea; padding: 7px 5px; vertical-align: top; word-break: break-all; font-size: 9px; line-height: 1.55; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  .num { text-align: right; white-space: nowrap; }
+  .spec { white-space: pre-line; color: #333; }
+  .sku { color: #888; }
+  .totals { margin-top: 16px; text-align: right; line-height: 2; }
+  .totals .grand { font-size: 14px; color: #1f4e79; font-weight: bold; border-top: 1.5px solid #1f4e79; display: inline-block; padding-top: 4px; min-width: 240px; }
+  .notes { margin-top: 28px; color: #1f4e79; font-size: 12px; font-weight: bold; }
+  .notes-body { margin-top: 8px; color: #444; font-size: 10px; white-space: pre-line; line-height: 1.7; }
+</style>
+</head>
+<body>
+  <h1>{{cfg.title}}</h1>
+  {{#if cfg.show_quote_no}}<div class="sub">QUOTATION &middot; {{quote_no}}</div>{{/if}}
+  {{#if cfg.show_company}}<div class="company">{{cfg.company}}　　{{cfg.contact}}</div>{{/if}}
+  <div class="rule"></div>
+
+  <div class="meta">
+    <div>
+      {{#if cfg.meta.customer_name}}<div>客户名称：{{customer_name}}</div>{{/if}}
+      {{#if cfg.meta.created_date}}<div>报价日期：{{created_date}}</div>{{/if}}
+    </div>
+    <div>
+      {{#if cfg.meta.valid_until}}<div>有效期至：{{valid_until}}</div>{{/if}}
+      {{#if cfg.meta.currency}}<div>币种：{{currency}}</div>{{/if}}
+    </div>
+  </div>
+
+  <table>
+    <colgroup>
+      {{#if cfg.columns.no.enabled}}<col style="width:{{cfg.columns.no.width}}%">{{/if}}
+      {{#if cfg.columns.name.enabled}}<col style="width:{{cfg.columns.name.width}}%">{{/if}}
+      {{#if cfg.columns.spec.enabled}}<col style="width:{{cfg.columns.spec.width}}%">{{/if}}
+      {{#if cfg.columns.unit.enabled}}<col style="width:{{cfg.columns.unit.width}}%">{{/if}}
+      {{#if cfg.columns.qty.enabled}}<col style="width:{{cfg.columns.qty.width}}%">{{/if}}
+      {{#if cfg.columns.price.enabled}}<col style="width:{{cfg.columns.price.width}}%">{{/if}}
+      {{#if cfg.columns.subtotal.enabled}}<col style="width:{{cfg.columns.subtotal.width}}%">{{/if}}
+      {{#each custom_columns}}<col style="width:{{width}}%">{{/each}}
+    </colgroup>
+    <thead><tr>
+      {{#if cfg.columns.no.enabled}}<th>{{cfg.columns.no.label}}</th>{{/if}}
+      {{#if cfg.columns.name.enabled}}<th>{{cfg.columns.name.label}}</th>{{/if}}
+      {{#if cfg.columns.spec.enabled}}<th>{{cfg.columns.spec.label}}</th>{{/if}}
+      {{#if cfg.columns.unit.enabled}}<th>{{cfg.columns.unit.label}}</th>{{/if}}
+      {{#if cfg.columns.qty.enabled}}<th class="num">{{cfg.columns.qty.label}}</th>{{/if}}
+      {{#if cfg.columns.price.enabled}}<th class="num">{{cfg.columns.price.label}}</th>{{/if}}
+      {{#if cfg.columns.subtotal.enabled}}<th class="num">{{cfg.columns.subtotal.label}}</th>{{/if}}
+      {{#each custom_columns}}<th>{{label}}</th>{{/each}}
+    </tr></thead>
+    <tbody>
+    {{#each items}}
+      <tr>
+        {{#if ../cfg.columns.no.enabled}}<td>{{inc @index}}</td>{{/if}}
+        {{#if ../cfg.columns.name.enabled}}<td>{{name}}{{#if sku}}<br><span class="sku">编码：{{sku}}</span>{{/if}}</td>{{/if}}
+        {{#if ../cfg.columns.spec.enabled}}<td><div class="spec">{{spec_display}}</div></td>{{/if}}
+        {{#if ../cfg.columns.unit.enabled}}<td>{{unit}}</td>{{/if}}
+        {{#if ../cfg.columns.qty.enabled}}<td class="num">{{quantity}}</td>{{/if}}
+        {{#if ../cfg.columns.price.enabled}}<td class="num">{{money unit_price ../currency}}</td>{{/if}}
+        {{#if ../cfg.columns.subtotal.enabled}}<td class="num">{{money subtotal ../currency}}</td>{{/if}}
+        {{#each ../custom_columns}}<td>{{lookup ../custom_cells key}}</td>{{/each}}
+      </tr>
+    {{/each}}
+    </tbody>
+  </table>
+
+  <div class="totals">
+    <div>小计　{{money subtotal currency}}</div>
+    <div>税额（税率 {{tax_percent}}%）　{{money tax_amount currency}}</div>
+    <div class="grand">合计　{{money total currency}}</div>
+  </div>
+
+  {{#if cfg.notes}}
+  <div class="notes">备注与条款</div>
+  <div class="notes-body">{{cfg.notes}}</div>
+  {{/if}}
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "title": "电子产品报价单",
+  "company": "鹏城信息",
+  "contact": "",
+  "show_quote_no": true,
+  "show_company": true,
+  "meta": {
+    "customer_name": true,
+    "created_date": true,
+    "valid_until": true,
+    "currency": true
+  },
+  "columns": {
+    "no": {
+      "label": "#",
+      "width": 4,
+      "enabled": true
+    },
+    "name": {
+      "label": "产品名称",
+      "width": 26,
+      "enabled": true
+    },
+    "spec": {
+      "label": "规格 / 型号",
+      "width": 30,
+      "enabled": true
+    },
+    "unit": {
+      "label": "单位",
+      "width": 6,
+      "enabled": true
+    },
+    "qty": {
+      "label": "数量",
+      "width": 6,
+      "enabled": true
+    },
+    "price": {
+      "label": "单价",
+      "width": 14,
+      "enabled": true
+    },
+    "subtotal": {
+      "label": "小计",
+      "width": 14,
+      "enabled": true
+    }
+  },
+  "custom_columns": [],
+  "notes": "1. 本报价有效期以报价日期为准。\n2. 价格含税情况以双方合同为准。\n3. 具体交付时间按合同约定执行。"
+}
