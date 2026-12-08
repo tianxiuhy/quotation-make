@@ -1,17 +1,19 @@
 import { readFileSync, existsSync } from 'node:fs'
 import { handle, NotFoundError } from '@/lib/core/errors'
-import { generatePdf, getQuote } from '@/lib/services/quotes'
+import { generatePdf, getQuote, assertQuoteAccess } from '@/lib/services/quotes'
+import { requireUser } from '@/lib/services/auth'
 
 export const runtime = 'nodejs'
 
 /** 浏览器内预览：返回内联 PDF。 */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const user = await requireUser()
     const id = Number((await params).id)
-    let quote = await getQuote(id)
+    let quote = await assertQuoteAccess(id, user)
     if (!quote.pdfPath || !existsSync(quote.pdfPath)) {
       await generatePdf(id)
-      quote = await getQuote(id)
+      quote = await assertQuoteAccess(id, user)
     }
     const bytes = readFileSync(quote.pdfPath)
     return new Response(new Uint8Array(bytes), {

@@ -111,8 +111,17 @@ export interface Quote {
   contact: string
   template_name: string
   pdf_path: string
+  created_by: number | null
   status: string
   created_at: string
+}
+
+export interface AuthUser {
+  id: number
+  phone: string
+  role: 'admin' | 'user'
+  created_at: string | null
+  last_login_at: string | null
 }
 
 export interface ApiError {

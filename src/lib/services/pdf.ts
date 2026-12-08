@@ -56,7 +56,7 @@ export function renderQuotePdf(ctx: QuotePdfContext, outputPath: string): Promis
   const width = doc.page.width - 90
 
   // 标题区
-  doc.font('CJK').fontSize(20).fillColor(primary).text(ctx.title || '产品报价单')
+  doc.font('CJK').fontSize(20).fillColor(primary).text(ctx.title || '箱包产品报价单')
   doc.fontSize(9).fillColor(gray).text(`QUOTATION · ${ctx.quote_no}`)
   doc.moveDown(0.5)
   doc.fontSize(10).fillColor(primary).text(`${ctx.company || '鹏城信息'}　　${ctx.contact || ''}`, { align: 'right' })

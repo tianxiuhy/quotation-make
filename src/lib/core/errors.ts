@@ -17,6 +17,12 @@ export class NotFoundError extends AppError {
 export class ValidationError extends AppError {
   constructor(message: string) { super(message, 'VALIDATION_ERROR', 422) }
 }
+export class UnauthorizedError extends AppError {
+  constructor(message = '请先登录') { super(message, 'UNAUTHORIZED', 401) }
+}
+export class ForbiddenError extends AppError {
+  constructor(message = '没有权限执行此操作') { super(message, 'FORBIDDEN', 403) }
+}
 export class FileTypeError extends AppError {
   constructor(message: string) { super(message, 'UNSUPPORTED_FILE_TYPE', 415) }
 }
@@ -44,7 +50,12 @@ export function errorResponse(err: unknown): NextResponse {
   )
 }
 
-/** 包装 Route Handler，统一错误处理。 */
+/** 包装业务 Route Handler：统一登录校验与错误处理。
+ *  认证路由、健康检查等公开接口不要使用本函数。 */
 export function handle<T>(fn: () => Promise<T>): Promise<NextResponse> {
-  return fn().then((data) => NextResponse.json(data)).catch(errorResponse)
+  return (async () => {
+    const { requireUser } = await import('../services/auth')
+    await requireUser()
+    return fn()
+  })().then((data) => NextResponse.json(data)).catch(errorResponse)
 }

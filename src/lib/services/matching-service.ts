@@ -13,7 +13,7 @@ const RESULT_COLS = 'id, session_id, requirement_id, product_id, `rank`, confide
 export async function runMatchingAsync(documentId: number, useLlm = true): Promise<MatchSessionRow> {
   await getDocument(documentId)
   const reqs = await listRequirements(documentId)
-  if (!reqs.length) throw new NotFoundError('该招标材料没有需求项，请先执行需求提取')
+  if (!reqs.length) throw new NotFoundError('该采购需求没有需求项，请先执行需求提取')
   const products = await allEnabledProducts()
   if (!products.length) throw new NotFoundError('产品库为空，请先导入产品')
 

@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { config } from '@/lib/core/config'
 import { ValidationError, NotFoundError, errorResponse } from '@/lib/core/errors'
+import { requireAdmin, requireUser } from '@/lib/services/auth'
 
 type Params = { params: Promise<{ name: string }> }
 
@@ -18,6 +19,7 @@ function safePath(name: string): string {
 
 export async function GET(_req: NextRequest, { params }: Params) {
   try {
+    await requireUser()
     const filePath = safePath((await params).name)
     return NextResponse.json({ name: path.basename(filePath), content: fs.readFileSync(filePath, 'utf-8') })
   } catch (err) { return errorResponse(err) }
@@ -25,6 +27,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
 
 export async function PUT(req: NextRequest, { params }: Params) {
   try {
+    await requireAdmin()
     const filePath = safePath((await params).name)
     const body = await req.json()
     if (!body.content?.trim()) throw new ValidationError('模板内容不能为空')

@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server"
 import { handle } from "@/lib/core/errors"
 import { loadConfig, saveConfig, type TemplateConfig } from "@/lib/services/template-config"
+import { requireUser } from "@/lib/services/auth"
 
 export const dynamic = "force-dynamic"
 
@@ -13,5 +14,8 @@ export async function GET(req: NextRequest) {
 /** 保存当前编辑的模板配置。 */
 export async function PUT(req: NextRequest) {
   const body = await req.json() as TemplateConfig & { template_id?: number }
-  return handle(async () => saveConfig(body, body.template_id))
+  return handle(async () => {
+    const user = await requireUser()
+    return saveConfig(body, body.template_id, user)
+  })
 }

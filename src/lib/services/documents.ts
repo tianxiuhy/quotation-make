@@ -1,4 +1,4 @@
-/** 招标材料服务层（MySQL）。 */
+/** 采购需求服务层（MySQL）。 */
 import { query, queryOne, insert, update, remove } from '../db/index-mysql'
 import type { DocumentRow, RequirementRow } from '../db/schema-mysql'
 import crypto from 'node:crypto'
@@ -34,7 +34,7 @@ export async function listDocuments(): Promise<DocumentRow[]> {
 
 export async function getDocument(id: number): Promise<DocumentRow> {
   const doc = await queryOne<DocumentRow>(`SELECT ${DOC_COLS} FROM tender_documents WHERE id = ?`, [id])
-  if (!doc) throw new NotFoundError(`招标材料 ID ${id} 不存在`)
+  if (!doc) throw new NotFoundError(`采购需求 ID ${id} 不存在`)
   return doc
 }
 

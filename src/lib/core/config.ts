@@ -10,7 +10,7 @@ function num(value: string | undefined, fallback: number): number {
 }
 
 export const config = {
-  appName: process.env.APP_NAME || '报价单生成系统',
+  appName: process.env.APP_NAME || '箱包批发制造报价系统',
   env: process.env.APP_ENV || 'development',
   uploadDir: process.env.UPLOAD_DIR || path.join(root, 'data', 'uploads'),
   exportDir: process.env.EXPORT_DIR || path.join(root, 'data', 'exports'),

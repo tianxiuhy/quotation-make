@@ -6,10 +6,10 @@ import { ValidationError } from '../core/errors'
 const COLUMNS = [
   { field: 'sku', header: '产品编码 *', required: true, example: 'SKU-0001', width: 18, desc: '必填且唯一，重复会更新已有产品' },
   { field: 'name', header: '产品名称 *', required: true, example: '示例产品', width: 28, desc: '必填' },
-  { field: 'category', header: '分类', required: false, example: '计算机设备', width: 16, desc: '' },
+  { field: 'category', header: '分类', required: false, example: '双肩包', width: 16, desc: '' },
   { field: 'brand', header: '品牌', required: false, example: '', width: 14, desc: '' },
   { field: 'model', header: '型号规格', required: false, example: '', width: 24, desc: '' },
-  { field: 'unit', header: '单位', required: false, example: '个', width: 10, desc: '个/台/套/项/年 等' },
+  { field: 'unit', header: '单位', required: false, example: '个', width: 10, desc: '个/只/套/件 等' },
   { field: 'price', header: '单价', required: false, example: 0, width: 12, desc: '数字，单位元' },
   { field: 'cost', header: '成本价', required: false, example: 0, width: 12, desc: '数字，单位元' },
   { field: 'stock', header: '库存', required: false, example: 0, width: 10, desc: '整数' },
@@ -53,10 +53,10 @@ export async function buildTemplate(): Promise<Buffer> {
 
   const sampleRow = ws.getRow(4)
   const sample: Record<string, unknown> = {
-    sku: 'DEMO-0001', name: '示例：商务办公笔记本', category: '计算机设备', brand: '示例品牌',
-    model: 'Pro 14 i7/32G/1T', unit: '台', price: 8999, cost: 7600, stock: 100,
-    keywords: '笔记本,电脑,办公,商务', tags: '热销,办公终端',
-    description: '14英寸商务轻薄本，i7处理器，32G内存，1T固态硬盘', enabled: '是',
+    sku: 'DEMO-0001', name: '示例：商务电脑双肩包', category: '双肩包', brand: '示例品牌',
+    model: '15.6寸 黑色', unit: '个', price: 168, cost: 118, stock: 100,
+    keywords: '双肩包,电脑包,商务,通勤', tags: '热销,商务',
+    description: '15.6英寸笔记本隔层，防泼水牛津布，多隔层收纳', enabled: '是',
   }
   COLUMNS.forEach((col, i) => {
     const cell = sampleRow.getCell(i + 1)

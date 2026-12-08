@@ -12,7 +12,7 @@ export interface RequirementDraft {
   raw_excerpt: string
 }
 
-const EXTRACTION_SYSTEM = `你是招标材料分析专家。从招标文件中提取所有需要报价的产品/服务/设备清单。
+const EXTRACTION_SYSTEM = `你是采购需求分析专家。从采购文件中提取所有需要报价的产品/服务/设备清单。
 只输出 JSON 对象，格式为 {"items": [...]}，不要输出 Markdown 或其他文字。
 每个 item 字段：name, specification, quantity(数字), unit, category_hint, notes, raw_excerpt。
 务必提取完整，不要把章节标题当成产品。`
@@ -21,7 +21,7 @@ export async function extractRequirements(text: string): Promise<{ items: Requir
   if (llmAvailable()) {
     try {
       const data = await chatJson<{ items?: RequirementDraft[] }>(
-        `以下是招标材料的正文内容，请提取所有需要报价的产品/服务清单：\n\n${text.slice(0, 30000)}`,
+        `以下是采购需求的正文内容，请提取所有需要报价的产品/服务清单：\n\n${text.slice(0, 30000)}`,
         EXTRACTION_SYSTEM,
         8192,
       )
@@ -45,7 +45,7 @@ export async function extractRequirements(text: string): Promise<{ items: Requir
 }
 
 const UNIT_PATTERN = '个|台|套|项|件|年|批|米|张|支|箱|用户|用户/年|套/年|人月'
-const NOISE = ['合同签订', '工作日', '完成交付', '报价要求', '分别报价', '项目概况', '招标文件', '投标文件', '采购公告', '项目名称', '年度信息化']
+const NOISE = ['合同签订', '工作日', '完成交付', '报价要求', '分别报价', '项目概况', '采购文件', '投标文件', '采购公告', '项目名称', '年度信息化', '采购项目', '采购需求', '需求清单']
 
 function regexExtract(text: string): RequirementDraft[] {
   const results: RequirementDraft[] = []

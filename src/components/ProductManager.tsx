@@ -9,7 +9,7 @@ import {
 } from '@mui/material'
 import { NoticeBar, ConfirmDialog } from '@/components/ui/Feedback'
 
-export function ProductManager() {
+export function ProductManager({ canManage = false }: { canManage?: boolean }) {
   const [products, setProducts] = useState<Product[]>([])
   const [total, setTotal] = useState(0)
   const [keyword, setKeyword] = useState('')
@@ -78,17 +78,21 @@ export function ProductManager() {
           </div>
           <div className="btn-group">
             <button className="btn" onClick={downloadTemplate}>↓ 下载导入模板</button>
-            <label className="btn" style={{ cursor: importing ? 'wait' : 'pointer', opacity: importing ? 0.6 : 1 }}>
-              {importing ? '导入中…' : '↑ Excel 批量导入'}
-              <input
-                type="file"
-                accept=".xlsx,.xls,.csv,.json"
-                style={{ display: 'none' }}
-                disabled={importing}
-                onChange={(e) => { const f = e.target.files?.[0]; if (f) void importFile(f); e.target.value = '' }}
-              />
-            </label>
-            <button className="btn btn-primary" onClick={() => { setEditing(null); setShowForm(true) }}>+ 新增产品</button>
+            {canManage && (
+              <>
+                <label className="btn" style={{ cursor: importing ? 'wait' : 'pointer', opacity: importing ? 0.6 : 1 }}>
+                  {importing ? '导入中…' : '↑ Excel 批量导入'}
+                  <input
+                    type="file"
+                    accept=".xlsx,.xls,.csv,.json"
+                    style={{ display: 'none' }}
+                    disabled={importing}
+                    onChange={(e) => { const f = e.target.files?.[0]; if (f) void importFile(f); e.target.value = '' }}
+                  />
+                </label>
+                <button className="btn btn-primary" onClick={() => { setEditing(null); setShowForm(true) }}>+ 新增产品</button>
+              </>
+            )}
           </div>
         </div>
         {error && <NoticeBar kind="error" onClose={() => setError('')}>{error}</NoticeBar>}
@@ -102,7 +106,7 @@ export function ProductManager() {
           <input placeholder="搜索名称 / 编码 / 分类…" value={keyword} onChange={(e) => { setKeyword(e.target.value); setPage(1) }} />
         </div>
         <table className="data-table">
-          <thead><tr><th>编码</th><th>名称</th><th>分类</th><th>品牌</th><th>型号</th><th>单位</th><th className="num">单价</th><th>状态</th><th></th></tr></thead>
+          <thead><tr><th>编码</th><th>名称</th><th>分类</th><th>品牌</th><th>型号</th><th>单位</th><th className="num">单价</th><th>状态</th>{canManage && <th></th>}</tr></thead>
           <tbody>
             {products.map((p) => (
               <tr key={p.id}>
@@ -114,10 +118,12 @@ export function ProductManager() {
                 <td>{p.unit}</td>
                 <td className="num">¥{p.price.toLocaleString()}</td>
                 <td><span className={`badge ${p.enabled ? 'badge-green' : 'badge-gray'}`}>{p.enabled ? '启用' : '停用'}</span></td>
-                <td className="row-actions">
-                  <button className="icon-btn" onClick={() => { setEditing(p); setShowForm(true) }} title="编辑">✎</button>
-                  <button className="icon-btn" onClick={() => setDeletingId(p.id)} title="删除">×</button>
-                </td>
+                {canManage && (
+                  <td className="row-actions">
+                    <button className="icon-btn" onClick={() => { setEditing(p); setShowForm(true) }} title="编辑">✎</button>
+                    <button className="icon-btn" onClick={() => setDeletingId(p.id)} title="删除">×</button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

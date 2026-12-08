@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { query, queryOne, insert, update, remove, exec } from '../db/index-mysql'
 import { config } from '../core/config'
-import { ValidationError, NotFoundError } from '../core/errors'
+import { ValidationError, NotFoundError, ForbiddenError } from '../core/errors'
 
 export interface ColumnConfig {
   label: string
@@ -40,7 +40,7 @@ export interface TemplateConfig {
 export const COLUMN_KEYS = ['no', 'name', 'spec', 'unit', 'qty', 'price', 'subtotal'] as const
 
 export const DEFAULT_CONFIG: TemplateConfig = {
-  title: '产品报价单',
+  title: '箱包产品报价单',
   company: '鹏城信息',
   contact: '',
   show_quote_no: true,
@@ -63,11 +63,28 @@ export interface TemplateSummary {
   id: number
   title: string
   is_active: boolean
+  created_by: number | null
   created_at: string | null
   updated_at: string | null
 }
 
+export interface TemplateActor {
+  id: number
+  role: string
+}
+
 const DUP_MESSAGE = '报价单已存在，请重新命名'
+
+/** 管理员可管理全部模板；普通用户只能管理自己创建的模板。 */
+async function assertCanManageTemplate(id: number, actor?: TemplateActor): Promise<void> {
+  if (!actor) return
+  const row = await queryOne<{ createdBy: number | null }>('SELECT created_by FROM quote_templates WHERE id = ?', [id])
+  if (!row) throw new NotFoundError(`模板 ID ${id} 不存在`)
+  if (actor.role === 'admin') return
+  if (Number(row.createdBy || 0) !== Number(actor.id)) {
+    throw new ForbiddenError('他人创建的报价单模板只允许使用，不能修改或删除')
+  }
+}
 
 function normalize(raw: Partial<TemplateConfig> | null | undefined): TemplateConfig {
   return {
@@ -107,14 +124,14 @@ async function ensureSeed(): Promise<void> {
 export async function listTemplates(): Promise<TemplateSummary[]> {
   await ensureSeed()
   return query<TemplateSummary>(
-    'SELECT id, title, is_active, created_at, updated_at FROM quote_templates ORDER BY is_active DESC, id ASC',
+    'SELECT id, title, is_active, created_by, created_at, updated_at FROM quote_templates ORDER BY is_active DESC, id ASC',
   )
 }
 
 export async function getTemplateById(id: number) {
   await ensureSeed()
-  const row = await queryOne<{ id: number; title: string; configJson: string; html: string | null; isActive: boolean }>(
-    'SELECT id, title, config_json, html, is_active FROM quote_templates WHERE id = ?', [id],
+  const row = await queryOne<{ id: number; title: string; configJson: string; html: string | null; isActive: boolean; createdBy: number | null }>(
+    'SELECT id, title, config_json, html, is_active, created_by FROM quote_templates WHERE id = ?', [id],
   )
   if (!row) throw new NotFoundError(`模板 ID ${id} 不存在`)
   return { ...row, config: normalize(JSON.parse(row.configJson || '{}') as Partial<TemplateConfig>) }
@@ -143,7 +160,7 @@ export async function loadConfig(templateId?: number, title?: string): Promise<T
 }
 
 /** 保存配置到指定模板；未指定 id 时写当前激活模板。 */
-export async function saveConfig(next: TemplateConfig, templateId?: number): Promise<TemplateConfig> {
+export async function saveConfig(next: TemplateConfig, templateId?: number, actor?: TemplateActor): Promise<TemplateConfig> {
   await ensureSeed()
   const title = (next.title || '').trim()
   if (!title) throw new ValidationError('报价单标题不能为空')
@@ -153,6 +170,7 @@ export async function saveConfig(next: TemplateConfig, templateId?: number): Pro
     id = active?.id
   }
   if (!id) throw new NotFoundError('没有可保存的模板')
+  await assertCanManageTemplate(id, actor)
   const dup = await queryOne<{ id: number }>('SELECT id FROM quote_templates WHERE title = ? AND id <> ?', [title, id])
   if (dup) throw new ValidationError(DUP_MESSAGE)
   await update('quote_templates', {
@@ -162,7 +180,7 @@ export async function saveConfig(next: TemplateConfig, templateId?: number): Pro
 }
 
 /** 新建模板：默认用干净的默认配置；仅当指定 copyFromId 时复制该模板配置（列 key 重新生成）。标题必须唯一。 */
-export async function createTemplate(title: string, copyFromId?: number): Promise<TemplateSummary> {
+export async function createTemplate(title: string, copyFromId?: number, actor?: TemplateActor): Promise<TemplateSummary> {
   await ensureSeed()
   const name = (title || '').trim()
   if (!name) throw new ValidationError('请输入新的报价单标题')
@@ -184,24 +202,24 @@ export async function createTemplate(title: string, copyFromId?: number): Promis
   const now = new Date().toISOString()
   const id = await insert('quote_templates', {
     title: name, configJson: JSON.stringify(cfg), html: null,
-    isActive: 0, createdAt: now, updatedAt: now,
+    isActive: 0, createdBy: actor?.id ?? null, createdAt: now, updatedAt: now,
   })
   const row = await queryOne<TemplateSummary>(
-    'SELECT id, title, is_active, created_at, updated_at FROM quote_templates WHERE id = ?', [id],
+    'SELECT id, title, is_active, created_by, created_at, updated_at FROM quote_templates WHERE id = ?', [id],
   )
   return row as TemplateSummary
 }
 
-export async function activateTemplate(id: number): Promise<void> {
+export async function activateTemplate(id: number, actor?: TemplateActor): Promise<void> {
   await ensureSeed()
-  const found = await queryOne<{ id: number }>('SELECT id FROM quote_templates WHERE id = ?', [id])
-  if (!found) throw new NotFoundError(`模板 ID ${id} 不存在`)
+  await assertCanManageTemplate(id, actor)
   await exec('UPDATE quote_templates SET is_active = 0')
   await update('quote_templates', { isActive: 1, updatedAt: new Date().toISOString() }, 'id = ?', [id])
 }
 
-export async function deleteTemplate(id: number): Promise<void> {
+export async function deleteTemplate(id: number, actor?: TemplateActor): Promise<void> {
   await ensureSeed()
+  await assertCanManageTemplate(id, actor)
   const [cnt] = await query<{ n: number }>('SELECT COUNT(*) AS n FROM quote_templates')
   if (Number(cnt?.n || 0) <= 1) throw new ValidationError('至少保留一个报价单模板')
   const row = await queryOne<{ isActive: boolean }>('SELECT is_active FROM quote_templates WHERE id = ?', [id])

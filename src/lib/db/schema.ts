@@ -78,7 +78,7 @@ export const matchResults = sqliteTable('match_results', {
 export const quotes = sqliteTable('quotes', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   quoteNo: text('quote_no').notNull().unique(),
-  title: text('title').default('产品报价单').notNull(),
+  title: text('title').default('箱包产品报价单').notNull(),
   customerName: text('customer_name').default('').notNull(),
   sessionId: integer('session_id'),
   documentId: integer('document_id'),

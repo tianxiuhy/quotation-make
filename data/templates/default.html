@@ -41,7 +41,7 @@
 <body>
   <h1>{{cfg.title}}</h1>
   {{#if cfg.show_quote_no}}<div class="sub">QUOTATION &middot; {{quote_no}}</div>{{/if}}
-  {{#if cfg.show_company}}<div class="company">{{cfg.company}}　　{{cfg.contact}}</div>{{/if}}
+  {{#if cfg.show_company}}<div class="company">{{#if company}}{{company}}{{else}}{{cfg.company}}{{/if}}　　{{#if contact}}{{contact}}{{else}}{{cfg.contact}}{{/if}}</div>{{/if}}
   <div class="rule"></div>
 
   <div class="meta">
@@ -98,9 +98,14 @@
     <div class="grand">合计　{{money total currency}}</div>
   </div>
 
+  {{#if notes}}
+  <div class="notes">备注与条款</div>
+  <div class="notes-body">{{notes}}</div>
+  {{else}}
   {{#if cfg.notes}}
   <div class="notes">备注与条款</div>
   <div class="notes-body">{{cfg.notes}}</div>
+  {{/if}}
   {{/if}}
 </body>
 </html>

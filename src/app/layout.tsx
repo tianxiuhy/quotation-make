@@ -3,8 +3,8 @@ import { Providers } from './Providers'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: '报价单生成系统',
-  description: '招标材料智能匹配产品库，自动生成报价单',
+  title: '箱包批发制造报价系统',
+  description: '采购需求智能匹配箱包产品库，自动生成报价单',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

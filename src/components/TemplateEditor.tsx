@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { api, BASE_URL } from '@/lib/api-client'
+import type { AuthUser } from '@/types'
 import type { TemplateConfig } from '@/lib/template-config-types'
 import { NoticeBar, ConfirmDialog } from '@/components/ui/Feedback'
 
@@ -9,6 +10,7 @@ interface TemplateSummary {
   id: number
   title: string
   is_active: boolean
+  created_by: number | null
   created_at: string | null
   updated_at: string | null
 }
@@ -25,7 +27,7 @@ const COLUMN_LABELS: Record<string, string> = {
   qty: '数量', price: '单价', subtotal: '小计',
 }
 
-export function TemplateEditor() {
+export function TemplateEditor({ currentUser }: { currentUser: AuthUser }) {
   const [templates, setTemplates] = useState<TemplateSummary[]>([])
   const [currentId, setCurrentId] = useState<number | null>(null)
   const [cfg, setCfg] = useState<TemplateConfig | null>(null)
@@ -36,6 +38,14 @@ export function TemplateEditor() {
   const [newTitle, setNewTitle] = useState('')
   const [copyCurrent, setCopyCurrent] = useState(false)
   const [deletingId, setDeletingId] = useState<number | null>(null)
+
+  const isAdmin = currentUser.role === 'admin'
+  function canManageTemplate(t?: TemplateSummary): boolean {
+    if (!t) return false
+    return isAdmin || Number(t.created_by || 0) === Number(currentUser.id)
+  }
+  const currentTemplate = templates.find((t) => t.id === currentId)
+  const canManageCurrent = canManageTemplate(currentTemplate)
 
   async function loadList() {
     const list = await api.get<TemplateSummary[]>('/templates/store')
@@ -111,7 +121,7 @@ export function TemplateEditor() {
   }
 
   async function save() {
-    if (!cfg) return
+    if (!cfg || !canManageCurrent) return
     setLoading(true); setError('')
     try {
       const result = await api.put<TemplateConfig>('/templates/config', { ...cfg, template_id: currentId })
@@ -145,6 +155,7 @@ export function TemplateEditor() {
   }
 
   async function activate(id: number) {
+    if (!canManageTemplate(templates.find((t) => t.id === id))) return
     setLoading(true); setError('')
     try {
       await api.put('/templates/store/' + id, {})
@@ -155,6 +166,7 @@ export function TemplateEditor() {
   }
 
   async function remove(id: number) {
+    if (!canManageTemplate(templates.find((t) => t.id === id))) return
     setLoading(true); setError('')
     try {
       await api.delete('/templates/store/' + id)
@@ -180,11 +192,14 @@ export function TemplateEditor() {
             <p className="muted">调整标题、字段与表格列；右侧实时预览。保存后生成的新报价单即使用此格式。</p>
           </div>
           <div className="btn-group">
-            <button className="btn btn-primary" onClick={() => void save()} disabled={loading}>
+            <button className="btn btn-primary" onClick={() => void save()} disabled={loading || !canManageCurrent}>
               {loading ? '处理中…' : saved ? '✓ 已保存' : '保存模板'}
             </button>
           </div>
         </div>
+        {!canManageCurrent && (
+          <NoticeBar kind="info" onClose={() => {}}>他人创建的模板仅供使用，不能修改或删除。你可以新建自己的模板。</NoticeBar>
+        )}
         {error && <NoticeBar kind="error" onClose={() => setError('')}>{error}</NoticeBar>}
 
         <div className="template-store-bar">
@@ -194,8 +209,8 @@ export function TemplateEditor() {
               <span key={t.id} className={'template-chip' + (t.id === currentId ? ' template-chip-active' : '')}>
                 <button className="chip-name" onClick={() => void selectTemplate(t.id)}>{t.title}</button>
                 {t.is_active && <span className="badge badge-green">使用中</span>}
-                {!t.is_active && <button className="chip-action" title="设为当前模板" onClick={() => void activate(t.id)}>启用</button>}
-                <button className="chip-action" title="删除模板" onClick={() => setDeletingId(t.id)}>×</button>
+                {!t.is_active && canManageTemplate(t) && <button className="chip-action" title="设为当前模板" onClick={() => void activate(t.id)}>启用</button>}
+                {canManageTemplate(t) && <button className="chip-action" title="删除模板" onClick={() => setDeletingId(t.id)}>×</button>}
               </span>
             ))}
           </div>
@@ -216,7 +231,7 @@ export function TemplateEditor() {
         </div>
 
         <div className="template-layout">
-          <div className="template-form">
+          <fieldset className="template-form" disabled={!canManageCurrent}>
             <h3>基本信息</h3>
             <div className="form-grid">
               <label>报价单标题<input value={cfg.title} onChange={(e) => update({ title: e.target.value })} /></label>
@@ -285,7 +300,7 @@ export function TemplateEditor() {
             <h3>备注与条款</h3>
             <textarea rows={4} value={cfg.notes} onChange={(e) => update({ notes: e.target.value })} style={{ width: '100%', padding: 10, border: '1px solid var(--border)', borderRadius: 6 }} />
             <p className="muted" style={{ marginTop: 8 }}>提示：底层 HTML 皮肤在 <code>data/templates/default.html</code>，可进一步调整样式。</p>
-          </div>
+          </fieldset>
 
           <div className="template-preview">
             <div className="preview-title">实时预览 <span className="badge badge-gray">示例数据</span></div>

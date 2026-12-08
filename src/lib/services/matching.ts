@@ -73,7 +73,7 @@ function keywordScore(req: RequirementLike, product: Product): number {
   return Math.min(1, Math.round((nameScore * 0.2 + partial * 0.15 + tokenOverlap * 0.25 + gramOverlap * 0.4) * 10000) / 10000)
 }
 
-const MATCH_SYSTEM = `你是采购匹配专家。给定一条招标需求和一个候选产品列表，判断哪些产品能满足该需求。
+const MATCH_SYSTEM = `你是采购匹配专家。给定一条采购需求和一个候选产品列表，判断哪些产品能满足该需求。
 只输出 JSON：{"scores": [{"product_id": 整数, "score": 0-1的小数, "reason": "简短匹配理由"}]}
 只返回 score >= 0.3 的产品，按 score 降序，最多 5 个。不要输出 Markdown。`
 
@@ -82,7 +82,7 @@ async function llmRerank(req: RequirementLike, candidates: Candidate[]): Promise
   const productLines = candidates.map((c) =>
     `- id=${c.product.id} 名称=${c.product.name} 型号=${c.product.model} 分类=${c.product.category} 品牌=${c.product.brand} 描述=${(c.product.description || '').slice(0, 200)}`
   ).join('\n')
-  const prompt = `招标需求：\n名称：${req.name}\n规格要求：${req.specification || ''}\n分类提示：${req.category_hint || ''}\n备注：${req.notes || ''}\n\n候选产品列表：\n${productLines}\n\n请评估每个候选产品满足该需求的程度。`
+  const prompt = `采购需求：\n名称：${req.name}\n规格要求：${req.specification || ''}\n分类提示：${req.category_hint || ''}\n备注：${req.notes || ''}\n\n候选产品列表：\n${productLines}\n\n请评估每个候选产品满足该需求的程度。`
   try {
     const data = await chatJson<{ scores?: { product_id: number; score: number; reason: string }[] }>(prompt, MATCH_SYSTEM, 2048)
     const map = new Map<number, [number, string]>()

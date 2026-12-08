@@ -78,7 +78,7 @@ export const matchResults = mysqlTable('match_results', {
 export const quotes = mysqlTable('quotes', {
   id: int('id').autoincrement().primaryKey(),
   quoteNo: varchar('quote_no', { length: 100 }).notNull().unique(),
-  title: varchar('title', { length: 255 }).default('产品报价单').notNull(),
+  title: varchar('title', { length: 255 }).default('箱包产品报价单').notNull(),
   customerName: varchar('customer_name', { length: 255 }).default('').notNull(),
   sessionId: int('session_id'),
   documentId: int('document_id'),
@@ -94,6 +94,7 @@ export const quotes = mysqlTable('quotes', {
   contact: varchar('contact', { length: 100 }).default('').notNull(),
   templateName: varchar('template_name', { length: 100 }).default('default').notNull(),
   pdfPath: varchar('pdf_path', { length: 500 }).default('').notNull(),
+  createdBy: int('created_by'),
   status: varchar('status', { length: 50 }).default('draft').notNull(),
   createdAt: varchar('created_at', { length: 40 }),
   updatedAt: varchar('updated_at', { length: 40 }),
@@ -105,8 +106,24 @@ export const quoteTemplates = mysqlTable('quote_templates', {
   configJson: text('config_json').notNull(),
   html: text('html'),
   isActive: boolean('is_active').default(false).notNull(),
+  createdBy: int('created_by'),
   createdAt: varchar('created_at', { length: 40 }),
   updatedAt: varchar('updated_at', { length: 40 }),
+})
+
+export const quoteUsers = mysqlTable('quote_users', {
+  id: int('id').autoincrement().primaryKey(),
+  phone: varchar('phone', { length: 20 }).notNull().unique(),
+  role: varchar('role', { length: 20 }).default('user').notNull(),
+  createdAt: varchar('created_at', { length: 40 }),
+  lastLoginAt: varchar('last_login_at', { length: 40 }),
+})
+
+export const quoteAuthTokens = mysqlTable('quote_auth_tokens', {
+  token: varchar('token', { length: 64 }).primaryKey(),
+  userId: int('user_id').notNull(),
+  expiresAt: varchar('expires_at', { length: 40 }).notNull(),
+  createdAt: varchar('created_at', { length: 40 }),
 })
 
 /** DECIMAL 列经数据层转成 number，这里覆盖 Drizzle 默认的 string 推断。 */
@@ -122,3 +139,5 @@ export type QuoteRow = Omit<typeof quotes.$inferSelect, 'subtotal' | 'taxRate' |
   subtotal: number; taxRate: number; taxAmount: number; total: number
 }
 export type QuoteTemplateRow = typeof quoteTemplates.$inferSelect
+export type QuoteUserRow = typeof quoteUsers.$inferSelect
+export type QuoteAuthTokenRow = typeof quoteAuthTokens.$inferSelect

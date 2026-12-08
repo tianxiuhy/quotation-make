@@ -3,6 +3,7 @@ import { handle, ValidationError } from '@/lib/core/errors'
 import {
   listProducts, createProduct, bulkImport, importFromRows,
 } from '@/lib/services/products'
+import { requireAdmin } from '@/lib/services/auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,6 +22,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   return handle(async () => {
+    await requireAdmin()
     const body = await req.json()
     if (Array.isArray(body.products)) return bulkImport(body.products)
     if (!body.sku || !body.name) throw new ValidationError('产品编码和产品名称必填')

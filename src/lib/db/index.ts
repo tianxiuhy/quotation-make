@@ -63,7 +63,7 @@ export function initDb() {
     );
     CREATE TABLE IF NOT EXISTS quotes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      quote_no TEXT NOT NULL UNIQUE, title TEXT DEFAULT '产品报价单', customer_name TEXT DEFAULT '',
+      quote_no TEXT NOT NULL UNIQUE, title TEXT DEFAULT '箱包产品报价单', customer_name TEXT DEFAULT '',
       session_id INTEGER, document_id INTEGER, items TEXT DEFAULT '[]',
       subtotal REAL DEFAULT 0, tax_rate REAL DEFAULT 0, tax_amount REAL DEFAULT 0,
       total REAL DEFAULT 0, currency TEXT DEFAULT '¥', valid_until TEXT DEFAULT '',

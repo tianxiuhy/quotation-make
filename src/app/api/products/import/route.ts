@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { handle, ValidationError } from '@/lib/core/errors'
 import { buildTemplate, parseTemplate } from '@/lib/services/excel'
 import { importFromRows } from '@/lib/services/products'
+import { requireAdmin, requireUser } from '@/lib/services/auth'
 import * as XLSX from 'xlsx'
 
 export const dynamic = 'force-dynamic'
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic'
 /** 下载 Excel 导入模板。 */
 export async function GET() {
   try {
+    await requireUser()
     const buffer = await buildTemplate()
     return new NextResponse(new Uint8Array(buffer), {
       headers: {
@@ -24,6 +26,7 @@ export async function GET() {
 /** 导入产品文件。 */
 export async function POST(req: NextRequest) {
   return handle(async () => {
+    await requireAdmin()
     const formData = await req.formData()
     const file = formData.get('file') as File | null
     if (!file) throw new ValidationError('请选择文件')
