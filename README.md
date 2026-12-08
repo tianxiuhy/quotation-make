@@ -59,7 +59,6 @@ src/
 
 ## 说明
 
-- 旧 Python/FastAPI 版本保留在 `../backend/`（SQLite），本 Next.js 版数据全部在 MySQL `huangyuan-use` 库的报价业务表中
 - PDF 使用 `public/fonts/ArialUnicode.ttf` 完整中文字体（含数字、字母、¥ 等符号；此前裁剪过的子集字体漏掉 ASCII 字符导致 PDF 中金额消失，已弃用）
 - 未配置 LLM_API_KEY 时自动降级：正则提取 + bigram 关键词匹配，功能完整
 
